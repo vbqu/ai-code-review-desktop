@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="author" content="vbqu" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ForgeDesk · vbqu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --bg: #141519;
+      --panel: #1b1d22;
+      --line: #30333c;
+      --hint: #a3a6b0;
+      --accent: #ffa96b;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #f2f2f5;
+      font:
+        14px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    .row,
+    .toolbar,
+    .foot,
+    nav,
+    .brand,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      height: 68px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      background: #17181d;
+    }
+    .brand {
+      font-size: 19px;
+      letter-spacing: -0.7px;
+      font-weight: 690;
+    }
+    .brand svg {
+      width: 30px;
+    }
+    .push {
+      margin-left: auto;
+    }
+    small,
+    .hint {
+      color: var(--hint);
+      font-size: 12px;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: #212329;
+      border: 1px solid #383b45;
+      border-radius: 8px;
+      min-width: 0;
+      padding: 10px 12px;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover {
+      background: #30333b;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    .primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #28180e;
+      font-weight: 650;
+    }
+    .primary:hover {
+      background: #ffbb88;
+    }
+    input,
+    textarea,
+    select {
+      width: 100%;
+    }
+    input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--accent);
+      flex: none;
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 284px minmax(0, 1fr);
+      height: calc(100dvh - 68px);
+    }
+    aside {
+      background: #191a20;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-right: 1px solid var(--line);
+      padding: 22px 18px;
+      min-height: 0;
+    }
+    aside strong,
+    .cap {
+      font-size: 11px;
+      letter-spacing: 1.75px;
+      color: var(--hint);
+      font-weight: 650;
+    }
+    #folder {
+      font: 13px monospace;
+      overflow-wrap: anywhere;
+      max-height: 92px;
+      overflow: auto;
+    }
+    #files {
+      flex: 1;
+      overflow: auto;
+    }
+    .file {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      padding: 7px 3px;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+      font: 13px/1.4 monospace;
+    }
+    .file:hover {
+      background: #292c35;
+    }
+    main {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      padding: 24px 36px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 14px;
+    }
+    #feed {
+      flex: 1;
+      overflow: auto;
+      padding-right: 6px;
+    }
+    #empty {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      min-height: 100%;
+      padding: 24px 0;
+    }
+    h1 {
+      font-size: clamp(28px, 3.8vw, 48px);
+      letter-spacing: -2px;
+      line-height: 1.12;
+      margin: 18px 0 12px;
+    }
+    p {
+      margin: 6px 0 14px;
+      color: #b1b5c2;
+    }
+    .spark {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      background: #34261f;
+      border: 1px solid #60402b;
+      border-radius: 18px;
+      color: var(--accent);
+    }
+    .spark svg {
+      width: 33px;
+    }
+    .examples {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      margin-top: 16px;
+    }
+    .examples button {
+      text-align: left;
+      padding: 17px;
+      background: #1a1c22;
+      border-color: #32343c;
+    }
+    .examples button:hover {
+      border-color: var(--accent);
+    }
+    .examples b {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 550;
+    }
+    .examples small {
+      display: block;
+    }
+    #composer {
+      padding: 10px 14px 14px;
+      border-radius: 15px;
+      border: 1px solid #434650;
+      background: #1d1f25;
+    }
+    textarea {
+      background: none;
+      border: 0;
+      resize: vertical;
+      min-height: 82px;
+      max-height: 25vh;
+      padding: 8px;
+    }
+    .toolbar {
+      flex-wrap: wrap;
+    }
+    nav {
+      background: #121318;
+      border-radius: 9px;
+      padding: 4px;
+      gap: 0;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: #b1b5c1;
+      padding: 6px 13px;
+    }
+    nav .chosen {
+      background: #33363f;
+      color: white;
+    }
+    .foot {
+      flex-wrap: wrap;
+      color: var(--hint);
+      font-size: 12px;
+    }
+    #status {
+      color: #ffd2af;
+      overflow-wrap: anywhere;
+    }
+    dialog {
+      background: var(--panel);
+      color: inherit;
+      border: 1px solid #464953;
+      width: min(490px, 94%);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #08090bc7;
+    }
+    dialog label {
+      display: block;
+      margin: 15px 0;
+    }
+    dialog input,
+    dialog select {
+      margin-top: 6px;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 0 0 14px;
+      letter-spacing: -0.5px;
+    }
+    .actions {
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+    .msg {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      padding: 10px 0 18px;
+    }
+    .question {
+      color: var(--accent);
+      border-top: 1px solid var(--line);
+      margin-top: 16px;
+    }
+    .change {
+      padding: 13px;
+      border: 1px solid var(--line);
+      background: #191b20;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .change b {
+      overflow-wrap: anywhere;
+    }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0;
+      font: 12px/1.55 monospace;
+      padding: 10px;
+      max-height: 440px;
+      overflow: auto;
+      background: #111317;
+      min-width: 0;
+      tab-size: 2;
+    }
+    mark {
+      color: inherit;
+      background: #613335;
+    }
+    .after mark {
+      background: #1b523b;
+    }
+    #modelLabel {
+      max-width: 45vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #modelState,
+    #folderState {
+      color: #ffbe94;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 760px) {
+      .shell {
+        display: block;
+        height: auto;
+      }
+      header {
+        padding: 0 10px;
+        gap: 7px;
+      }
+      header small {
+        display: none;
+      }
+      header button {
+        padding: 8px;
+      }
+      .brand {
+        font-size: 16px;
+      }
+      aside {
+        max-height: 330px;
+        padding: 12px;
+        gap: 9px;
+      }
+      #files {
+        min-height: 55px;
+      }
+      main {
+        padding: 16px;
+      }
+      #feed {
+        max-height: 65vh;
+      }
+      .examples,
+      .compare {
+        grid-template-columns: 1fr;
+      }
+      .foot {
+        gap: 4px;
+      }
+      .examples button {
+        padding: 10px;
+      }
+      .brand svg {
+        width: 21px;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="#ffa96b" aria-hidden="true">
+        <path
+          d="M1 7 11 1H32L26 10H10L1 24ZM1 30 12 13H25L19 22H13L8 30Z"
+        /></svg
+      >ForgeDesk
+    </div>
+    <small>by vbqu</small
+    ><button class="push" id="modelLabel">Connect model</button
+    ><button id="quit">Quit</button>
+  </header>
+  <div class="shell">
+    <aside>
+      <div class="row">
+        <strong>WORKSPACE</strong><small class="push" id="count">0 / 8</small>
+      </div>
+      <button id="open">+ Open folder</button>
+      <div id="folder">No project open</div>
+      <input
+        type="search"
+        id="filter"
+        placeholder="Filter files…"
+        aria-label="Filter files"
+      />
+      <div id="files">
+        <small>Selected files will be included in your next request.</small>
+      </div>
+      <div class="row">
+        <button id="uncheck">Deselect all</button
+        ><button id="clear" class="push">Clear chat</button>
+      </div>
+    </aside>
+    <main>
+      <div id="feed">
+        <section id="empty">
+          <div class="spark">
+            <svg
+              viewBox="0 0 32 32"
+              stroke="currentColor"
+              stroke-width="2.3"
+              stroke-linecap="round"
+              fill="none"
+            >
+              <path d="M10 8 2 16 10 24M22 8 30 16 22 24M19 4 13 28" />
+            </svg>
+          </div>
+          <h1>What are we building?</h1>
+          <p>
+            Choose a model and attach project files. Review each edit before it
+            lands.
+          </p>
+          <div class="examples">
+            <button id="explain">
+              <b>Explain this code ↗</b
+              ><small>Trace the main flow and key decisions.</small>
+            </button>
+            <button id="refactor">
+              <b>Clean up a function ↗</b
+              ><small>Preview a small, focused refactor.</small>
+            </button>
+          </div>
+        </section>
+        <div id="history"></div>
+      </div>
+      <div role="status" id="status"></div>
+      <div id="composer">
+        <textarea
+          id="prompt"
+          aria-label="Task"
+          placeholder="Ask a question or describe a change…"
+        ></textarea>
+        <div class="toolbar">
+          <nav>
+            <button id="ask" class="chosen">Ask</button
+            ><button id="edit">Edit</button>
+          </nav>
+          <small id="attached">0 files</small
+          ><button id="send" class="primary push">Send ↑</button>
+        </div>
+      </div>
+      <div class="foot">
+        <span id="destination">No provider connected</span
+        ><span class="push">Ctrl + Enter to send</span>
+      </div>
+    </main>
+  </div>
+  <dialog id="workspace">
+    <h2>Open a project</h2>
+    <p>
+      Paste a full folder path. Only selected files are sent to the model.
+      Opening a folder clears chat and undo history.
+    </p>
+    <label
+      >Project folder<input
+        id="path"
+        placeholder="C:\Users\you\projects\example"
+    /></label>
+    <div id="folderState" role="status"></div>
+    <div class="actions">
+      <button data-close>Cancel</button
+      ><button class="primary" id="load">Open folder</button>
+    </div>
+  </dialog>
+  <dialog id="settings">
+    <h2>Model connection</h2>
+    <label
+      >Provider<select id="provider">
+        <option value="ollama">Ollama · localhost:11434</option>
+        <option value="studio">LM Studio · localhost:1234</option>
+        <option value="openai">OpenAI API · cloud</option>
+      </select></label
+    >
+    <div id="cloud" hidden>
+      <label
+        >API key<input id="key" autocomplete="off" type="password"
+      /></label>
+      <p>
+        Requests send your prompt and selected file contents to OpenAI. API
+        charges may apply. The key stays in this tab between requests.
+      </p>
+    </div>
+    <label
+      >Model ID<input
+        id="model"
+        list="models"
+        autocomplete="off"
+        placeholder="Enter a model ID or load models" /></label
+    ><datalist id="models"></datalist> <button id="detect">Load models</button>
+    <p id="modelState" role="status"></p>
+    <div class="actions">
+      <button id="disconnect">Disconnect</button
+      ><button data-close>Cancel</button
+      ><button id="save" class="primary">Use model</button>
+    </div>
+  </dialog>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const token = location.hash.slice(1);
+    history.replaceState(null, "", location.pathname);
+    let config = null,
+      mode = "ask",
+      working = false;
+    const selected = new Set();
+    function node(tag, text, cls = "") {
+      const e = document.createElement(tag);
+      e.className = cls;
+      e.textContent = text;
+      return e;
+    }
+    function notice(text) {
+      $("status").textContent = text;
+    }
+    async function api(action, data = {}) {
+      const response = await fetch("/api", {
+        method: "POST",
+        headers: { "X-Desk": token, "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ...data }),
+      });
+      if (!response.ok) throw Error(await response.text());
+      return response.json();
+    }
+    function busy(value) {
+      working = value;
+      document
+        .querySelectorAll("button,input,select,textarea")
+        .forEach((el) => (el.disabled = value));
+    }
+    function setMode(m) {
+      mode = m;
+      for (const id of ["ask", "edit"])
+        $(id).classList.toggle("chosen", m === id);
+      $("send").textContent = m === "ask" ? "Send ↑" : "Propose edits ↑";
+    }
+    function counts() {
+      $("count").textContent = selected.size + " / 8";
+      $("attached").textContent =
+        selected.size + (selected.size === 1 ? " file" : " files");
+    }
+    function list(files) {
+      selected.clear();
+      counts();
+      $("filter").value = "";
+      $("files").replaceChildren();
+      for (const path of files || []) {
+        const label = node("label", "", "file"),
+          input = node("input", "");
+        input.type = "checkbox";
+        input.onchange = () => {
+          if (input.checked && selected.size >= 8) {
+            input.checked = false;
+            notice("Select up to eight files.");
+            return;
+          }
+          if (input.checked) selected.add(path);
+          else selected.delete(path);
+          counts();
+          notice("");
+        };
+        label.append(input, node("span", path));
+        $("files").append(label);
+      }
+      if (!files?.length)
+        $("files").textContent = "No supported source files found.";
+    }
+    function reset() {
+      $("history").replaceChildren();
+      $("empty").hidden = false;
+      notice("");
+      $("prompt").value = "";
+    }
+    $("clear").onclick = reset;
+    $("filter").oninput = () =>
+      document
+        .querySelectorAll(".file")
+        .forEach(
+          (el) =>
+            (el.hidden = !el.textContent
+              .toLowerCase()
+              .includes($("filter").value.toLowerCase())),
+        );
+    $("uncheck").onclick = () => {
+      selected.clear();
+      document
+        .querySelectorAll(".file input")
+        .forEach((el) => (el.checked = false));
+      counts();
+    };
+    $("open").onclick = () => $("workspace").showModal();
+    $("load").onclick = async () => {
+      busy(true);
+      try {
+        const result = await api("open", {
+          folder: $("path").value.trim().replace(/^"|"$/g, ""),
+        });
+        $("folder").textContent = result.Folder;
+        list(result.Files);
+        reset();
+        $("folderState").textContent = "";
+        $("workspace").close();
+      } catch (e) {
+        $("folderState").textContent = e.message;
+      } finally {
+        busy(false);
+      }
+    };
+    for (const el of document.querySelectorAll("[data-close]"))
+      el.onclick = () => el.closest("dialog").close();
+    function providerChanged() {
+      $("cloud").hidden = $("provider").value !== "openai";
+      $("key").value = "";
+      $("model").value = "";
+      $("models").replaceChildren();
+      $("modelState").textContent = "";
+    }
+    $("provider").onchange = providerChanged;
+    $("modelLabel").onclick = () => {
+      $("provider").value = config?.provider || "ollama";
+      providerChanged();
+      $("model").value = config?.model || "";
+      $("key").value = config?.key || "";
+      $("settings").showModal();
+    };
+    $("settings").onclose = () => ($("key").value = "");
+    function fields() {
+      return {
+        provider: $("provider").value,
+        model: $("model").value.trim(),
+        key: $("provider").value === "openai" ? $("key").value.trim() : "",
+      };
+    }
+    $("detect").onclick = async () => {
+      busy(true);
+      $("modelState").textContent = "Loading…";
+      try {
+        const models = (await api("models", fields())).Files || [];
+        $("models").replaceChildren(...models.map((id) => new Option(id, id)));
+        $("model").value = models[0] || "";
+        $("modelState").textContent =
+          models.length +
+          " models available. Select a model in the field above.";
+      } catch (e) {
+        $("modelState").textContent = e.message;
+      } finally {
+        busy(false);
+      }
+    };
+    function showModel() {
+      $("modelLabel").textContent = config ? config.model : "Connect model";
+      $("destination").textContent = config
+        ? {
+            openai: "Cloud · selected files go to OpenAI",
+            studio: "Local endpoint · LM Studio",
+            ollama: "Local endpoint · Ollama",
+          }[config.provider]
+        : "No provider connected";
+      $("settings").close();
+    }
+    $("save").onclick = () => {
+      const next = fields();
+      if (!next.model || (next.provider === "openai" && !next.key)) {
+        $("modelState").textContent = "Enter the required connection details.";
+        return;
+      }
+      config = next;
+      showModel();
+    };
+    $("disconnect").onclick = () => {
+      config = null;
+      showModel();
+    };
+    $("ask").onclick = () => setMode("ask");
+    $("edit").onclick = () => setMode("edit");
+    $("explain").onclick = () => {
+      setMode("ask");
+      $("prompt").value =
+        "Explain how these files work together. Walk through one example.";
+    };
+    $("refactor").onclick = () => {
+      setMode("edit");
+      $("prompt").value =
+        "Simplify one function without changing its behavior. Explain the change.";
+    };
+    function comparison(before, after) {
+      const left = before.split("\n"),
+        right = after.split("\n");
+      let start = 0,
+        end = 0;
+      while (
+        start < Math.min(left.length, right.length) &&
+        left[start] === right[start]
+      )
+        start++;
+      while (
+        end < Math.min(left.length, right.length) - start &&
+        left.at(-end - 1) === right.at(-end - 1)
+      )
+        end++;
+      const box = node("div", "", "compare");
+      for (const [i, lines] of [left, right].entries()) {
+        const pre = node("pre", "", i ? "after" : "before");
+        pre.append(node("b", i ? "PROPOSED\n\n" : "CURRENT\n\n"));
+        pre.append(
+          lines.slice(0, start).join("\n") + (start ? "\n" : ""),
+          node("mark", lines.slice(start, lines.length - end).join("\n")),
+          end ? "\n" + lines.slice(-end).join("\n") : "",
+        );
+        box.append(pre);
+      }
+      return box;
+    }
+    function review(c) {
+      const card = node("section", "", "change"),
+        actions = node("div", "", "actions");
+      const apply = node("button", "Apply edit", "primary pending"),
+        skip = node("button", "Dismiss");
+      const diff = comparison(c.Before, c.After);
+      skip.onclick = () => card.remove();
+      apply.onclick = async () => {
+        busy(true);
+        try {
+          const undo = apply.dataset.undo === "yes";
+          const answer = await api(undo ? "undo" : "apply", { id: c.ID });
+          notice(answer.Message);
+          if (undo) {
+            card.replaceChildren(node("b", c.Path + " · reverted"));
+          } else {
+            apply.textContent = "Undo";
+            apply.dataset.undo = "yes";
+            apply.className = "";
+            skip.remove();
+            diff.hidden = true;
+            actions.prepend(node("small", "Applied"));
+          }
+        } catch (e) {
+          notice(e.message);
+        } finally {
+          busy(false);
+        }
+      };
+      actions.append(skip, apply);
+      card.append(node("b", c.Path), diff, actions);
+      $("history").append(card);
+    }
+    $("send").onclick = async () => {
+      if (working) return;
+      if (!config) {
+        $("modelLabel").click();
+        return;
+      }
+      const prompt = $("prompt").value.trim();
+      if (!prompt) {
+        notice("Enter a task.");
+        return;
+      }
+      if (mode === "edit" && !selected.size) {
+        notice("Select files to edit first.");
+        return;
+      }
+      if (
+        config.provider === "openai" &&
+        !confirm(
+          "Send this prompt and " +
+            selected.size +
+            " file(s) to OpenAI? Check for secrets first.\n" +
+            [...selected].join("\n"),
+        )
+      )
+        return;
+      busy(true);
+      notice("Waiting for " + config.model + "…");
+      try {
+        const result = await api("ask", {
+          ...config,
+          prompt,
+          paths: [...selected],
+          mode,
+        });
+        document
+          .querySelectorAll(".pending")
+          .forEach((e) => e.closest(".change").remove());
+        $("empty").hidden = true;
+        const question = node("div", prompt, "msg question");
+        $("history").append(question, node("div", result.Message, "msg"));
+        for (const c of result.Changes || []) review(c);
+        $("prompt").value = "";
+        notice(
+          result.Changes?.length
+            ? "Review the highlighted ranges. Pending edits expire on your next successful request."
+            : "",
+        );
+        question.scrollIntoView({ block: "start" });
+      } catch (e) {
+        notice(e.message);
+      } finally {
+        busy(false);
+      }
+    };
+    $("prompt").onkeydown = (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        $("send").click();
+      }
+    };
+    $("quit").onclick = async () => {
+      try {
+        await api("quit");
+        config = null;
+        document.body.replaceChildren(
+          node("p", "ForgeDesk closed. You can close this tab."),
+        );
+      } catch (e) {
+        notice(e.message);
+      }
+    };
+    if (!token) {
+      busy(true);
+      notice("Reopen ForgeDesk with its launcher to start a new session.");
+    }
+  </script>
+</html>
