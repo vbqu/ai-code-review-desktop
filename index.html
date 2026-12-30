@@ -388,6 +388,54 @@
         width: 21px;
       }
     }
+  
+    /* Local glass surfaces. No external fonts or images. */
+    body {
+      --glow: #ffad76;
+      --halo: #ad6ef3;
+      --edge: #ffffff26;
+      --surface: linear-gradient(140deg,#ffffff0e,transparent),#111624b5;
+      --depth: #0009;
+      min-height: 100vh;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 75% 74% at 2% 0%, #ffad7632, transparent 80%),
+        radial-gradient(ellipse 56% 64% at 99% 40%, #ad6ef32e, transparent 86%),
+        linear-gradient(155deg, #0b0e18,#101525 68%,#0a0c15);
+      background-attachment: fixed;
+    }
+    header { border-color: var(--edge); }
+    aside,#composer,.examples button {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-radius: 22px;
+      box-shadow: inset 0 1px 0 #ffffff35, 0 18px 50px -22px var(--depth);
+      backdrop-filter: blur(26px) saturate(135%);
+    }
+    button,select,input,textarea,.link {
+      border-radius: 11px;
+      transition: box-shadow .18s, transform .18s, border-color .18s;
+    }
+    button:enabled:hover,.link:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -6px var(--depth);
+    }
+    button:enabled:active { transform: translateY(1px); }
+    :focus-visible { outline: 3px solid #ffad76; outline-offset: 3px; }
+    h1 { letter-spacing: -.055em; text-wrap: balance; }
+    h2 { letter-spacing: -.03em; }
+    .primary,.logo,.brand svg,header b:first-child {
+      filter: drop-shadow(0 5px 11px #ffad7652);
+    }
+    input[type=range],input[type=checkbox]{accent-color: #ffad76}
+    @media(prefers-reduced-motion: reduce){
+      button,select,input,textarea,.link { transition:none; transform:none!important }
+    }
+    @media(max-width:600px){
+      aside,#composer,.examples button {border-radius:16px}
+      button,select {min-height:38px}
+    }
+header{background:#121420bb;backdrop-filter:blur(20px)}aside{border-radius:0 20px 20px 0}#composer:focus-within{border-color:var(--glow)}.spark{box-shadow:0 0 55px #ffad7644}
   </style>
   <header>
     <div class="brand">

@@ -4,14 +4,15 @@
 
 Choose a project, attach a few files and ask a model to explain or change them. ForgeDesk shows the current and proposed text side by side. Apply edits one file at a time and undo them in the same session.
 
-[Download Windows x64 setup](https://github.com/vbqu/ForgeDesk/releases/latest/download/ForgeDeskSetup.zip) · [Releases](https://github.com/vbqu/ForgeDesk/releases) · [Build from source](#build-from-source)
+[Download Windows x64 setup](https://github.com/vbqu/ForgeDesk/raw/refs/heads/main/ForgeDeskSetup.zip) · [Releases](https://github.com/vbqu/ForgeDesk/releases) · [Build from source](#build-from-source)
 
 ![ForgeDesk reviewing a proposed JavaScript change using a demo model](preview.png)
+Current setup ZIP SHA-256 `01316e70ea8094e12ef6e6b7ab1edd0e571f10e73cc383cd6bbbaa934431be56`
 
 ## Install on Windows
 
 1. Extract **ForgeDeskSetup.zip**. Keep the executable named **ForgeDeskSetup.exe**.
-2. Run the installer and confirm the install location. It installs under your user profile and adds a Start menu entry. The build is unsigned. Verify its SHA-256 against the release notes or build from source if you prefer.
+2. Run the installer and confirm the install location. It installs under your user profile and adds a Start menu entry. The build is unsigned. Verify its SHA-256 against the ZIP checksum below or build from source if you prefer.
 3. Launch **ForgeDesk** from Start. Keep its console open while you use the browser interface. If the browser does not open, use the local link printed in the console. Keep that session link private.
 4. Use **Quit** to stop the server. Closing the tab alone leaves the process running. Relaunch the app after refreshing or closing the tab.
 
