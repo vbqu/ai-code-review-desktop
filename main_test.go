@@ -97,3 +97,24 @@ func TestInstall(t *testing.T) {
 		}
 	}
 }
+
+func TestLocalPreview(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "main.js"), []byte("const a = 1"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	s := Session{}
+	if _, err := s.open(dir); err != nil {
+		t.Fatal(err)
+	}
+	defer s.root.Close()
+	for _, paths := range [][]string{nil, {"../a.js"}, {"main.js", "main.js"}, {"other.js"}} {
+		if _, err := s.handle(context.Background(), Request{Action: "preview", Paths: paths}); err == nil {
+			t.Fatal(paths)
+		}
+	}
+	got, err := s.handle(context.Background(), Request{Action: "preview", Paths: []string{"main.js"}})
+	if err != nil || got.Message != "const a = 1" {
+		t.Fatal(got, err)
+	}
+}

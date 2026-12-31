@@ -325,6 +325,12 @@ func (s *Session) handle(ctx context.Context, r Request) (Result, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	switch r.Action {
+	case "preview":
+		if len(r.Paths) != 1 {
+			return Result{}, errors.New("Select one file.")
+		}
+		text, err := s.read(r.Paths[0])
+		return Result{Message: text}, err
 	case "open":
 		return s.open(r.Folder)
 	case "ask":

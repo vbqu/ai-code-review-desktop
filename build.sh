@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 go test ./...
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ForgeDeskSetup.exe .
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w" -o ForgeDeskSetup.exe .

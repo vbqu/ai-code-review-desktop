@@ -54,13 +54,43 @@ def run(folder, binary):
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.goto(url)
-            page.click('#modelLabel')
+            page.emulate_media(reduced_motion='reduce')
+            page.screenshot(path='welcome.png')
+            page.set_viewport_size({'width':390,'height':844})
+            assert page.evaluate('document.body.scrollWidth <= innerWidth')
+            page.click('#panel')
+            page.wait_for_selector('#open')
+            page.keyboard.press('Escape')
+            page.click('#tests')
+            assert 'edge cases' in page.input_value('#prompt')
+            page.set_viewport_size({'width':1360,'height':840})
+            page.keyboard.press('Control+k')
+            page.fill('#query','switch')
+            page.keyboard.press('Enter')
+            page.wait_for_selector('#settings[open]')
             page.click('#detect')
             page.click('#save')
             page.click('#open')
             page.fill('#path', str(folder))
             page.click('#load')
-            page.get_by_text('progress.js', exact=True).click()
+            page.fill('#filter','progress')
+            assert page.locator('.file:visible').count() == 1
+            page.fill('#filter','')
+            page.click('[aria-label="Preview progress.js"]')
+            page.wait_for_function('document.querySelector("#source").textContent.includes("return value")')
+            page.keyboard.press('Escape')
+            assert page.inner_text('#count') == '0 / 8'
+            page.locator('#files').get_by_text('progress.js', exact=True).click()
+            page.click('#chips button')
+            assert page.inner_text('#count') == '0 / 8'
+            page.locator('#files').get_by_text('progress.js', exact=True).click()
+            assert page.evaluate('''() => {
+                const {box} = comparison("a\\nb\\nc\\nd", "A\\nb\\nc\\nD")
+                return box.querySelectorAll(".add").length === 2 &&
+                       box.querySelectorAll(".del").length === 2 &&
+                       !box.querySelector(".add").textContent.includes("b") &&
+                       align(Array(2500).fill("a"),Array(2500).fill("b")) === null
+            }''')
             page.fill('#prompt', 'Explain progress.')
             page.click('#send')
             page.get_by_text('Test response').wait_for()
@@ -71,6 +101,9 @@ def run(folder, binary):
             page.wait_for_selector('.pending')
             assert path.read_text() == code
             page.screenshot(path='preview.png')
+            page.get_by_text('Unified view',exact=True).click()
+            assert page.locator('.unified .add').count() == 1
+            page.get_by_text('Split view',exact=True).click()
             page.click('.pending')
             page.get_by_text('Undo',exact=True).wait_for()
             assert 'Math.max' in path.read_text()
@@ -91,7 +124,7 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as tmp, HTTPServer(('127.0.0.1',11434), Provider) as server:
         threading.Thread(target=server.serve_forever,daemon=True).start()
         binary = Path(tmp) / 'ForgeDesk.exe'
-        subprocess.run(['go','build','-o',str(binary),'.'],check=True)
+        subprocess.run(['go','build','-buildvcs=false','-o',str(binary),'.'],check=True)
         project = Path(tmp) / 'example'
         project.mkdir()
         run(project,binary)

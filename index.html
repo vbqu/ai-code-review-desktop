@@ -1,901 +1,1605 @@
 <!doctype html>
 <html lang="en">
   <meta charset="utf-8" /><meta name="author" content="vbqu" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ForgeDesk · vbqu</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    ForgeDesk · vbqu
+  </title>
   <style>
     * {
       box-sizing: border-box;
     }
     :root {
       color-scheme: dark;
-      --bg: #141519;
-      --panel: #1b1d22;
-      --line: #30333c;
-      --hint: #a3a6b0;
-      --accent: #ffa96b;
+      --line: #c5caff20;
+      --hint: #a5a9c1;
+      --accent: #beafff;
+      --glass: #1f21359c;
     }
     body {
       margin: 0;
-      background: var(--bg);
-      color: #f2f2f5;
+      background:
+        radial-gradient(ellipse at 68% 32%, #36256365, transparent 58%),
+        radial-gradient(ellipse at 15% 92%, #172a464a, transparent 55%), #0c0d16;
+      color: #f3f2ff;
       font:
-        14px/1.5 system-ui,
+        14px/1.5 Inter,
+        "Segoe UI",
+        Arial,
         sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
-    header,
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+      min-width: 0;
+    }
+    button,
     .row,
+    header,
     .toolbar,
+    .actions,
     .foot,
+    .file,
     nav,
     .brand,
-    .actions {
+    .bar,
+    .search,
+    .shell,
+    .examples,
+    .chips {
       display: flex;
       align-items: center;
       gap: 10px;
     }
+    button,
+    input,
+    select,
+    .search {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #c9caff09;
+      padding: 9px 13px;
+    }
+    button {
+      cursor: pointer;
+      justify-content: center;
+      transition:
+        background 0.18s,
+        transform 0.18s,
+        border-color 0.18s;
+      font-weight: 500;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    button:hover,
+    .file:hover {
+      background: #d0ccff14;
+      border-color: #aea4ff55;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    :focus-visible,
+    .search:focus-within {
+      outline: 2px solid #a48bff;
+      outline-offset: 2px;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    .primary {
+      background: linear-gradient(115deg, #8661ea, #6845d9);
+      border-color: #b3a5ff66;
+      box-shadow:
+        inset 0 1px #ffffff30,
+        0 3px 18px #673fe930;
+      color: white;
+      font-weight: 600;
+    }
+    .primary:hover {
+      background: #8764f2;
+    }
+    .plain,
+    .eye {
+      background: none;
+      border-color: transparent;
+      color: var(--hint);
+      padding: 7px;
+    }
+    svg {
+      width: 17px;
+      height: 17px;
+      flex: none;
+    }
     header {
-      height: 68px;
-      padding: 0 24px;
+      height: 66px;
+      flex: none;
+      background: #0e101bb3;
+      padding: 0 22px;
       border-bottom: 1px solid var(--line);
-      background: #17181d;
+      gap: 14px;
     }
     .brand {
       font-size: 19px;
       letter-spacing: -0.7px;
-      font-weight: 690;
+      font-weight: 650;
     }
-    .brand svg {
-      width: 30px;
+    .logo {
+      width: 31px;
+      height: 33px;
+      filter: drop-shadow(0 3px 9px #8853ff44);
     }
     .push {
       margin-left: auto;
     }
     small,
-    .hint {
-      color: var(--hint);
-      font-size: 12px;
-    }
-    button,
-    input,
-    select,
-    textarea {
-      font: inherit;
-      color: inherit;
-      background: #212329;
-      border: 1px solid #383b45;
-      border-radius: 8px;
-      min-width: 0;
-      padding: 10px 12px;
-    }
-    button,
-    select {
-      cursor: pointer;
-    }
-    button:hover {
-      background: #30333b;
-    }
-    button:disabled {
-      opacity: 0.55;
-      cursor: default;
-    }
-    .primary {
-      background: var(--accent);
-      border-color: transparent;
-      color: #28180e;
-      font-weight: 650;
-    }
-    .primary:hover {
-      background: #ffbb88;
-    }
-    input,
-    textarea,
-    select {
-      width: 100%;
-    }
-    input[type="checkbox"] {
-      width: auto;
-      accent-color: var(--accent);
-      flex: none;
-    }
-    :focus-visible {
-      outline: 2px solid var(--accent);
-    }
-    .shell {
-      display: grid;
-      grid-template-columns: 284px minmax(0, 1fr);
-      height: calc(100dvh - 68px);
-    }
-    aside {
-      background: #191a20;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      border-right: 1px solid var(--line);
-      padding: 22px 18px;
-      min-height: 0;
-    }
-    aside strong,
-    .cap {
-      font-size: 11px;
-      letter-spacing: 1.75px;
-      color: var(--hint);
-      font-weight: 650;
-    }
+    .foot,
+    p,
     #folder {
-      font: 13px monospace;
-      overflow-wrap: anywhere;
-      max-height: 92px;
-      overflow: auto;
-    }
-    #files {
-      flex: 1;
-      overflow: auto;
-    }
-    .file {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      padding: 7px 3px;
-      border-radius: 6px;
-      overflow-wrap: anywhere;
-      font: 13px/1.4 monospace;
-    }
-    .file:hover {
-      background: #292c35;
-    }
-    main {
-      width: min(920px, 100%);
-      margin: 0 auto;
-      padding: 24px 36px;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      gap: 14px;
-    }
-    #feed {
-      flex: 1;
-      overflow: auto;
-      padding-right: 6px;
-    }
-    #empty {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      min-height: 100%;
-      padding: 24px 0;
-    }
-    h1 {
-      font-size: clamp(28px, 3.8vw, 48px);
-      letter-spacing: -2px;
-      line-height: 1.12;
-      margin: 18px 0 12px;
-    }
-    p {
-      margin: 6px 0 14px;
-      color: #b1b5c2;
-    }
-    .spark {
-      width: 58px;
-      height: 58px;
-      display: grid;
-      place-items: center;
-      background: #34261f;
-      border: 1px solid #60402b;
-      border-radius: 18px;
-      color: var(--accent);
-    }
-    .spark svg {
-      width: 33px;
-    }
-    .examples {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      width: 100%;
-      margin-top: 16px;
-    }
-    .examples button {
-      text-align: left;
-      padding: 17px;
-      background: #1a1c22;
-      border-color: #32343c;
-    }
-    .examples button:hover {
-      border-color: var(--accent);
-    }
-    .examples b {
-      display: block;
-      margin-bottom: 6px;
-      font-weight: 550;
-    }
-    .examples small {
-      display: block;
-    }
-    #composer {
-      padding: 10px 14px 14px;
-      border-radius: 15px;
-      border: 1px solid #434650;
-      background: #1d1f25;
-    }
-    textarea {
-      background: none;
-      border: 0;
-      resize: vertical;
-      min-height: 82px;
-      max-height: 25vh;
-      padding: 8px;
-    }
-    .toolbar {
-      flex-wrap: wrap;
-    }
-    nav {
-      background: #121318;
-      border-radius: 9px;
-      padding: 4px;
-      gap: 0;
-    }
-    nav button {
-      background: none;
-      border: none;
-      color: #b1b5c1;
-      padding: 6px 13px;
-    }
-    nav .chosen {
-      background: #33363f;
-      color: white;
-    }
-    .foot {
-      flex-wrap: wrap;
       color: var(--hint);
-      font-size: 12px;
+      font-size: 13px;
     }
-    #status {
-      color: #ffd2af;
-      overflow-wrap: anywhere;
-    }
-    dialog {
-      background: var(--panel);
-      color: inherit;
-      border: 1px solid #464953;
-      width: min(490px, 94%);
-      border-radius: 16px;
-      padding: 24px;
-    }
-    dialog::backdrop {
-      background: #08090bc7;
-    }
-    dialog label {
-      display: block;
-      margin: 15px 0;
-    }
-    dialog input,
-    dialog select {
-      margin-top: 6px;
-    }
-    h2 {
-      font-size: 20px;
-      margin: 0 0 14px;
-      letter-spacing: -0.5px;
-    }
-    .actions {
-      justify-content: flex-end;
-      margin-top: 18px;
-    }
-    .msg {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      padding: 10px 0 18px;
-    }
-    .question {
-      color: var(--accent);
-      border-top: 1px solid var(--line);
-      margin-top: 16px;
-    }
-    .change {
-      padding: 13px;
+    kbd {
+      font-family: inherit;
+      font-size: 11px;
+      color: #b8bad0;
+      background: #ffffff09;
       border: 1px solid var(--line);
-      background: #191b20;
-      border-radius: 10px;
-      margin-bottom: 12px;
-    }
-    .change b {
-      overflow-wrap: anywhere;
-    }
-    .compare {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 12px 0;
-    }
-    pre {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      margin: 0;
-      font: 12px/1.55 monospace;
-      padding: 10px;
-      max-height: 440px;
-      overflow: auto;
-      background: #111317;
-      min-width: 0;
-      tab-size: 2;
-    }
-    mark {
-      color: inherit;
-      background: #613335;
-    }
-    .after mark {
-      background: #1b523b;
+      border-radius: 5px;
+      padding: 1px 5px;
     }
     #modelLabel {
-      max-width: 45vw;
+      max-width: 40vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+    #modelLabel:before,
+    .dot:before {
+      display: inline-block;
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9394a9;
+      margin-right: 9px;
+      vertical-align: 2px;
+    }
+    #modelLabel.online:before,
+    .dot:before {
+      background: #58e5b3;
+      box-shadow: 0 0 10px #58e5b375;
+    }
+    .shell {
+      flex: 1;
+      align-items: stretch;
+      min-height: 0;
+      gap: 0;
+    }
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: clamp(244px, 21vw, 322px);
+      padding: 22px 18px 14px;
+      background: #14162399;
+      border-right: 1px solid var(--line);
+    }
+    strong,
+    .cap {
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 1.55px;
+      color: #a6a8c2;
+      text-transform: uppercase;
+    }
+    #count {
+      font-size: 12px;
+    }
+    #folder {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    #modelState,
-    #folderState {
-      color: #ffbe94;
+    .search {
+      padding: 0 11px;
+      background: #08091255;
+      color: #a5acc8;
+    }
+    .search input {
+      background: none;
+      border: none;
+      outline: 0;
+      color: white;
+      width: 100%;
+      padding: 9px 0;
+      font-size: 13px;
+    }
+    #files {
+      flex: 1;
+      overflow: auto;
+      min-height: 0;
+    }
+    .file {
+      gap: 7px;
+      padding: 5px 5px;
+      border-radius: 9px;
+      font-size: 13px;
+      margin: 2px 0;
+    }
+    .file label {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+      gap: 9px;
+      cursor: pointer;
+    }
+    .file span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file:has(:checked) {
+      background: #926fff20;
+      color: #d9ceff;
+    }
+    .file input {
+      accent-color: #8862ef;
+      width: 15px;
+      height: 15px;
+      flex: none;
+      margin: 0;
+    }
+    .file i {
+      font: 600 10px monospace;
+      color: #85ceff;
+      font-style: normal;
+    }
+    .eye {
+      padding: 5px;
+    }
+    aside .bar {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      justify-content: space-between;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+      isolation: isolate;
+      padding: 0 clamp(16px, 4vw, 86px);
+    }
+    #sky {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+    main:has(#empty[hidden]) #sky {
+      opacity: 0.18;
+    }
+    #feed {
+      flex: 1;
+      overflow: auto;
+      min-height: 0;
+      scrollbar-width: thin;
+    }
+    #history,
+    #empty,
+    #composer,
+    .foot,
+    #status {
+      width: min(100%, 1020px);
+      margin-inline: auto;
+    }
+    #empty {
+      text-align: center;
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 36px 0;
+      animation: rise 0.45s ease-out;
+    }
+    #empty .logo {
+      width: 86px;
+      height: 92px;
+      filter: drop-shadow(0 10px 24px #8f67ff66);
+      animation: float 7s ease-in-out infinite;
+    }
+    h1 {
+      font-size: clamp(29px, 3.3vw, 52px);
+      font-weight: 600;
+      letter-spacing: -0.05em;
+      line-height: 1.14;
+      margin: 22px 0 12px;
+    }
+    h1 span {
+      color: #c1afff;
+    }
+    #empty p {
+      margin: 0 0 34px;
+      font-size: 15px;
+      color: #c0c1db;
+    }
+    .examples {
+      gap: 14px;
+      justify-content: center;
+      width: min(100%, 780px);
+    }
+    .examples button,
+    #composer,
+    .change,
+    dialog {
+      background:
+        linear-gradient(125deg, #ab9bff0e, transparent 60%), var(--glass);
+      backdrop-filter: blur(24px);
+      box-shadow:
+        inset 0 1px #ffffff0c,
+        0 12px 40px #03041030;
+      border: 1px solid #d5cdff26;
+      border-radius: 17px;
+    }
+    .examples button {
+      flex: 1;
+      text-align: left;
+      align-items: start;
+      flex-direction: column;
+      gap: 4px;
+      padding: 18px;
+      white-space: normal;
+      position: relative;
+    }
+    .examples button:hover {
+      background: #403668bb;
+      transform: translateY(-3px);
+      border-color: #bcabff80;
+    }
+    .examples svg {
+      color: #bc9eff;
+      width: 21px;
+      height: 21px;
+      margin-bottom: 9px;
+    }
+    .examples button:nth-child(2) svg {
+      color: #73d0ff;
+    }
+    .examples button:nth-child(3) svg {
+      color: #60e5bc;
+    }
+    .examples button:after {
+      content: "↗";
+      position: absolute;
+      right: 16px;
+      top: 14px;
+      color: #acadc8;
+      font-size: 17px;
+    }
+    .examples b {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    #composer {
+      padding: 16px 18px;
+      background-color: #1b1b2ce6;
+      border-radius: 20px;
+      transition:
+        border-color 0.2s,
+        box-shadow 0.3s;
+    }
+    #composer:focus-within {
+      border-color: #a487ff99;
+      box-shadow:
+        0 0 0 3px #9065ff12,
+        0 10px 40px #05061366;
+    }
+    textarea {
+      background: none;
+      border: 0;
+      outline: none !important;
+      resize: none;
+      width: 100%;
+      padding: 4px 2px;
+      font-size: 16px;
+      height: 74px;
+    }
+    ::placeholder {
+      color: #9195af;
+    }
+    nav {
+      background: #0b0c1788;
+      padding: 4px;
+      border-radius: 11px;
+      gap: 2px;
+    }
+    nav button {
+      background: none;
+      color: var(--hint);
+      padding: 6px 12px;
+      border: 0;
+      gap: 6px;
+    }
+    .chosen {
+      color: #e2d9ff;
+      background: #443765;
+    }
+    .foot {
+      padding: 12px 4px 18px;
+      font-size: 12px;
+    }
+    #status {
+      font-size: 13px;
+      color: #ffd2af;
+      padding: 8px 0;
+    }
+    #status:empty {
+      padding: 5px 0;
+    }
+    .chips {
+      overflow-x: auto;
+      gap: 6px;
+    }
+    .chips button {
+      padding: 4px 9px;
+      color: #d2c7ff;
+      margin-bottom: 8px;
+      max-width: 260px;
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #history {
+      padding: 22px 0;
+    }
+    #history:empty {
+      display: none;
+    }
+    .msg {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.65;
+      padding: 10px 4px 16px;
+      font-size: 15px;
+    }
+    .question {
+      margin: 8px 0 19px auto;
+      background: #7561b52e;
+      border: 1px solid #beb0ff22;
+      border-radius: 17px 17px 4px 17px;
+      width: fit-content;
+      max-width: 85%;
+      padding: 13px 18px;
+      scroll-margin: 20px;
+    }
+    .change,
+    .msg,
+    dialog[open] {
+      animation: rise 0.25s ease-out;
+    }
+    .change {
+      margin: 5px 0 20px;
+      overflow: hidden;
+    }
+    .change > .row,
+    .actions {
+      padding: 13px 16px;
+      flex-wrap: wrap;
+    }
+    .change b {
+      overflow-wrap: anywhere;
+    }
+    .actions {
+      justify-content: flex-end;
+    }
+    .compare {
+      background: #0c0e18bc;
+      border-block: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-height: 43vh;
+      overflow: auto;
+    }
+    .unified {
+      grid-template-columns: 1fr;
+    }
+    .codehead {
+      color: #acafc9;
+      font: 600 11px Arial;
+      letter-spacing: 1.3px;
+      padding: 11px 16px;
+      background: #191b2a;
+      position: sticky;
+      top: 0;
+    }
+    .compare > *:nth-child(even):not(.single) {
+      border-left: 1px solid var(--line);
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      tab-size: 2;
+      margin: 0;
+      padding: 4px 10px 4px 48px;
+      position: relative;
+      font:
+        13px/1.65 Consolas,
+        monospace;
+    }
+    pre:before {
+      content: attr(data-line);
+      position: absolute;
+      left: 2px;
+      width: 38px;
+      text-align: right;
+      opacity: 0.56;
+      font-size: 12px;
+    }
+    .add {
+      color: #96f4ca;
+      background: #27cc8c1c;
+    }
+    .del {
+      color: #ffabb9;
+      background: #ff65801c;
+    }
+    dialog {
+      background-color: #191b2df5;
+      width: min(92vw, 460px);
+      color: inherit;
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #070710aa;
+      backdrop-filter: blur(8px);
+    }
+    dialog h2 {
+      margin: 0 0 12px;
+      letter-spacing: -0.6px;
+    }
+    dialog label {
+      display: block;
+      margin: 14px 0;
+    }
+    dialog input,
+    select {
+      display: block;
+      margin-top: 6px;
+      width: 100%;
+      background: #101120;
+    }
+    dialog .actions {
+      padding: 16px 0 0;
+    }
+    #viewer {
+      width: min(90vw, 960px);
+    }
+    #source {
+      max-height: 60vh;
+      overflow: auto;
+      background: #0d0e19;
+      padding: 14px;
+      border-radius: 12px;
+    }
+    #viewer h2 {
+      overflow-wrap: anywhere;
+      font-size: 16px;
+    }
+    #commands button {
+      width: 100%;
+      justify-content: start;
+      margin-top: 7px;
+    }
+    #status.wait {
+      color: #c7bcff;
+      animation: pulse 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+    }
+    @keyframes float {
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+    @keyframes pulse {
+      to {
+        opacity: 0.5;
+      }
     }
     [hidden] {
       display: none !important;
     }
-    @media (max-width: 760px) {
-      .shell {
-        display: block;
-        height: auto;
+    @media (min-width: 801px) {
+      body.fold aside {
+        display: none;
+      }
+    }
+    @media (max-width: 800px) {
+      aside {
+        display: none;
+      }
+      body.fold aside {
+        display: flex;
+        position: absolute;
+        z-index: 3;
+        inset: 66px auto 0 0;
+        background: #141624f7;
+        width: min(90vw, 315px);
+        box-shadow: 0 0 0 100vw #06061080;
       }
       header {
         padding: 0 10px;
         gap: 7px;
       }
-      header small {
-        display: none;
-      }
-      header button {
-        padding: 8px;
-      }
       .brand {
         font-size: 16px;
       }
-      aside {
-        max-height: 330px;
-        padding: 12px;
-        gap: 9px;
+      .brand svg {
+        width: 24px;
       }
-      #files {
-        min-height: 55px;
+      header small,
+      kbd,
+      #attached,
+      .foot .push,
+      .examples small {
+        display: none;
       }
       main {
-        padding: 16px;
+        padding: 0 12px;
       }
-      #feed {
-        max-height: 65vh;
-      }
-      .examples,
-      .compare {
-        grid-template-columns: 1fr;
-      }
-      .foot {
-        gap: 4px;
+      .examples {
+        gap: 6px;
       }
       .examples button {
+        padding: 12px 8px;
+        min-height: 90px;
+        justify-content: flex-start;
+      }
+      .examples b {
+        font-size: 12px;
+      }
+      .examples button:after {
+        display: none;
+      }
+      .toolbar {
+        gap: 4px;
+      }
+      #composer {
         padding: 10px;
       }
+      nav button,
+      #send {
+        padding: 7px 9px;
+      }
+      #empty p {
+        font-size: 13px;
+      }
+      #modelLabel {
+        padding: 8px;
+        max-width: 32vw;
+      }
+      #empty .logo {
+        width: 56px;
+        height: 60px;
+      }
+      .foot {
+        padding: 8px;
+      }
+      .compare {
+        max-height: 45vh;
+      }
+      #commandsBtn {
+        padding: 4px;
+      }
+      .change > .row {
+        gap: 6px;
+      }
+      #quit {
+        padding: 5px;
+      }
+      .actions {
+        padding: 10px;
+      }
+      #empty {
+        padding: 18px 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    #send {
+      max-width: 100%;
+    }
+    @media (max-width: 380px) {
+      nav button svg,
       .brand svg {
-        width: 21px;
+        display: none;
+      }
+      header {
+        gap: 4px;
+      }
+      #commandsBtn {
+        padding: 1px;
       }
     }
-  
-    /* Local glass surfaces. No external fonts or images. */
-    body {
-      --glow: #ffad76;
-      --halo: #ad6ef3;
-      --edge: #ffffff26;
-      --surface: linear-gradient(140deg,#ffffff0e,transparent),#111624b5;
-      --depth: #0009;
-      min-height: 100vh;
-      font-family: Inter, "Segoe UI", system-ui, sans-serif;
-      background:
-        radial-gradient(ellipse 75% 74% at 2% 0%, #ffad7632, transparent 80%),
-        radial-gradient(ellipse 56% 64% at 99% 40%, #ad6ef32e, transparent 86%),
-        linear-gradient(155deg, #0b0e18,#101525 68%,#0a0c15);
-      background-attachment: fixed;
+    @media (max-height: 520px) {
+      header {
+        height: 48px;
+      }
+      #prompt {
+        height: 42px;
+      }
+      .foot {
+        display: none;
+      }
+      body.fold aside {
+        top: 48px;
+      }
+      #composer {
+        padding: 6px;
+      }
+      #status {
+        padding: 3px;
+      }
     }
-    header { border-color: var(--edge); }
-    aside,#composer,.examples button {
-      background: var(--surface);
-      border: 1px solid var(--edge);
-      border-radius: 22px;
-      box-shadow: inset 0 1px 0 #ffffff35, 0 18px 50px -22px var(--depth);
-      backdrop-filter: blur(26px) saturate(135%);
-    }
-    button,select,input,textarea,.link {
-      border-radius: 11px;
-      transition: box-shadow .18s, transform .18s, border-color .18s;
-    }
-    button:enabled:hover,.link:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px -6px var(--depth);
-    }
-    button:enabled:active { transform: translateY(1px); }
-    :focus-visible { outline: 3px solid #ffad76; outline-offset: 3px; }
-    h1 { letter-spacing: -.055em; text-wrap: balance; }
-    h2 { letter-spacing: -.03em; }
-    .primary,.logo,.brand svg,header b:first-child {
-      filter: drop-shadow(0 5px 11px #ffad7652);
-    }
-    input[type=range],input[type=checkbox]{accent-color: #ffad76}
-    @media(prefers-reduced-motion: reduce){
-      button,select,input,textarea,.link { transition:none; transform:none!important }
-    }
-    @media(max-width:600px){
-      aside,#composer,.examples button {border-radius:16px}
-      button,select {min-height:38px}
-    }
-header{background:#121420bb;backdrop-filter:blur(20px)}aside{border-radius:0 20px 20px 0}#composer:focus-within{border-color:var(--glow)}.spark{box-shadow:0 0 55px #ffad7644}
   </style>
-  <header>
-    <div class="brand">
-      <svg viewBox="0 0 32 32" fill="#ffa96b" aria-hidden="true">
-        <path
-          d="M1 7 11 1H32L26 10H10L1 24ZM1 30 12 13H25L19 22H13L8 30Z"
-        /></svg
-      >ForgeDesk
-    </div>
-    <small>by vbqu</small
-    ><button class="push" id="modelLabel">Connect model</button
-    ><button id="quit">Quit</button>
-  </header>
-  <div class="shell">
-    <aside>
-      <div class="row">
-        <strong>WORKSPACE</strong><small class="push" id="count">0 / 8</small>
+  <body>
+    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <defs>
+        <linearGradient id="top" x2="1" y2="1">
+          <stop stop-color="#f2edff" />
+          <stop offset="1" stop-color="#9671ff" />
+        </linearGradient>
+        <linearGradient id="side" x2=".7" y2="1">
+          <stop stop-color="#b99bff" />
+          <stop offset="1" stop-color="#6551fa" />
+        </linearGradient>
+        <symbol id="forge" viewBox="0 0 64 68">
+          <path fill="url(#side)" d="M5 18 26 27 26 55 5 66Z" />
+          <path fill="#6148df" d="M5 18 26 27 26 41Z" />
+          <path fill="url(#top)" d="M5 18 39 1 60 11 26 28Z" />
+          <path fill="url(#side)" d="M26 28 60 11 51 30 26 42Z" />
+          <path fill="url(#top)" d="M14 43 37 32 51 39 26 52Z" />
+          <path fill="#916cff" d="M26 52 51 39 43 53 26 61Z" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <button
+        id="panel"
+        class="plain"
+        aria-label="Toggle sidebar"
+        data-icon="panel"
+      ></button>
+      <div class="brand">
+        <svg class="logo"><use href="#forge" /></svg>ForgeDesk
       </div>
-      <button id="open">+ Open folder</button>
-      <div id="folder">No project open</div>
-      <input
-        type="search"
-        id="filter"
-        placeholder="Filter files…"
-        aria-label="Filter files"
-      />
-      <div id="files">
-        <small>Selected files will be included in your next request.</small>
-      </div>
-      <div class="row">
-        <button id="uncheck">Deselect all</button
-        ><button id="clear" class="push">Clear chat</button>
-      </div>
-    </aside>
-    <main>
-      <div id="feed">
-        <section id="empty">
-          <div class="spark">
-            <svg
-              viewBox="0 0 32 32"
-              stroke="currentColor"
-              stroke-width="2.3"
-              stroke-linecap="round"
-              fill="none"
-            >
-              <path d="M10 8 2 16 10 24M22 8 30 16 22 24M19 4 13 28" />
-            </svg>
-          </div>
-          <h1>What are we building?</h1>
-          <p>
-            Choose a model and attach project files. Review each edit before it
-            lands.
-          </p>
-          <div class="examples">
-            <button id="explain">
-              <b>Explain this code ↗</b
-              ><small>Trace the main flow and key decisions.</small>
-            </button>
-            <button id="refactor">
-              <b>Clean up a function ↗</b
-              ><small>Preview a small, focused refactor.</small>
-            </button>
-          </div>
-        </section>
-        <div id="history"></div>
-      </div>
-      <div role="status" id="status"></div>
-      <div id="composer">
-        <textarea
-          id="prompt"
-          aria-label="Task"
-          placeholder="Ask a question or describe a change…"
-        ></textarea>
-        <div class="toolbar">
-          <nav>
-            <button id="ask" class="chosen">Ask</button
-            ><button id="edit">Edit</button>
-          </nav>
-          <small id="attached">0 files</small
-          ><button id="send" class="primary push">Send ↑</button>
+      <small>by vbqu</small>
+      <button
+        class="push plain"
+        id="commandsBtn"
+        aria-label="Commands"
+        data-icon="command"
+      >
+        <kbd>Ctrl K</kbd>
+      </button>
+      <button id="modelLabel">Connect model</button
+      ><button
+        id="quit"
+        class="plain"
+        aria-label="Quit"
+        title="Quit ForgeDesk"
+        data-icon="power"
+      ></button>
+    </header>
+    <div class="shell">
+      <aside>
+        <div class="row">
+          <strong>Workspace</strong><small class="push" id="count">0 / 8</small>
         </div>
-      </div>
-      <div class="foot">
-        <span id="destination">No provider connected</span
-        ><span class="push">Ctrl + Enter to send</span>
-      </div>
-    </main>
-  </div>
-  <dialog id="workspace">
-    <h2>Open a project</h2>
-    <p>
-      Paste a full folder path. Only selected files are sent to the model.
-      Opening a folder clears chat and undo history.
-    </p>
-    <label
-      >Project folder<input
-        id="path"
-        placeholder="C:\Users\you\projects\example"
-    /></label>
-    <div id="folderState" role="status"></div>
-    <div class="actions">
-      <button data-close>Cancel</button
-      ><button class="primary" id="load">Open folder</button>
+        <button id="open" data-icon="folder">Open folder</button>
+        <div id="folder">No project open</div>
+        <div class="search" data-icon="search">
+          <input
+            type="search"
+            id="filter"
+            placeholder="Filter files…"
+            aria-label="Filter files"
+          />
+        </div>
+        <div id="files">
+          <small>Open a folder to select files for your next request.</small>
+        </div>
+        <div class="bar">
+          <button id="uncheck" class="plain">Deselect all</button
+          ><button id="clear" class="plain" data-icon="clear">
+            Clear chat
+          </button>
+        </div>
+      </aside>
+      <main>
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <div id="feed">
+          <section id="empty">
+            <svg class="logo"><use href="#forge" /></svg>
+            <h1>What should we <span>build?</span></h1>
+            <p>Ask about your code or review an edit before applying it.</p>
+            <div class="examples">
+              <button id="explain" data-icon="code">
+                <b>Explain code</b><small>Trace how the pieces fit.</small>
+              </button>
+              <button id="refactor" data-icon="wand">
+                <b>Refactor</b><small>Simplify a function.</small>
+              </button>
+              <button id="tests" data-icon="test">
+                <b>Plan tests</b><small>Find missing edge cases.</small>
+              </button>
+            </div>
+          </section>
+          <div id="history"></div>
+        </div>
+        <div role="status" id="status"></div>
+        <div id="composer">
+          <div id="chips" class="chips"></div>
+          <textarea
+            id="prompt"
+            aria-label="Task"
+            placeholder="Ask about your project…"
+          ></textarea>
+          <div class="toolbar">
+            <nav>
+              <button id="ask" class="chosen" data-icon="ask">Ask</button
+              ><button id="edit" data-icon="edit">Edit</button>
+            </nav>
+            <small id="attached">0 files</small
+            ><button id="send" class="primary push">Send ↑</button>
+          </div>
+        </div>
+        <div class="foot">
+          <span id="destination">No provider connected</span
+          ><span class="push">Ctrl + Enter to send</span>
+        </div>
+      </main>
     </div>
-  </dialog>
-  <dialog id="settings">
-    <h2>Model connection</h2>
-    <label
-      >Provider<select id="provider">
-        <option value="ollama">Ollama · localhost:11434</option>
-        <option value="studio">LM Studio · localhost:1234</option>
-        <option value="openai">OpenAI API · cloud</option>
-      </select></label
-    >
-    <div id="cloud" hidden>
-      <label
-        >API key<input id="key" autocomplete="off" type="password"
-      /></label>
+    <dialog id="viewer">
+      <div class="row">
+        <h2 id="filename"></h2>
+        <button class="push" data-close>Close</button>
+      </div>
+      <p>Local preview · Opening a file does not attach it.</p>
+      <pre id="source"></pre>
+    </dialog>
+    <dialog id="commands">
+      <h2>Commands</h2>
+      <input
+        placeholder="Find an action…"
+        aria-label="Find an action"
+        id="query"
+      />
+      <div id="choices"></div>
+    </dialog>
+    <dialog id="workspace">
+      <h2>Open a project</h2>
       <p>
-        Requests send your prompt and selected file contents to OpenAI. API
-        charges may apply. The key stays in this tab between requests.
+        Paste a full folder path. Only selected files are sent to the model.
+        Opening a folder clears chat and undo history.
       </p>
-    </div>
-    <label
-      >Model ID<input
-        id="model"
-        list="models"
-        autocomplete="off"
-        placeholder="Enter a model ID or load models" /></label
-    ><datalist id="models"></datalist> <button id="detect">Load models</button>
-    <p id="modelState" role="status"></p>
-    <div class="actions">
-      <button id="disconnect">Disconnect</button
-      ><button data-close>Cancel</button
-      ><button id="save" class="primary">Use model</button>
-    </div>
-  </dialog>
-  <script>
-    "use strict";
-    const $ = (id) => document.getElementById(id);
-    const token = location.hash.slice(1);
-    history.replaceState(null, "", location.pathname);
-    let config = null,
-      mode = "ask",
-      working = false;
-    const selected = new Set();
-    function node(tag, text, cls = "") {
-      const e = document.createElement(tag);
-      e.className = cls;
-      e.textContent = text;
-      return e;
-    }
-    function notice(text) {
-      $("status").textContent = text;
-    }
-    async function api(action, data = {}) {
-      const response = await fetch("/api", {
-        method: "POST",
-        headers: { "X-Desk": token, "Content-Type": "application/json" },
-        body: JSON.stringify({ action, ...data }),
-      });
-      if (!response.ok) throw Error(await response.text());
-      return response.json();
-    }
-    function busy(value) {
-      working = value;
-      document
-        .querySelectorAll("button,input,select,textarea")
-        .forEach((el) => (el.disabled = value));
-    }
-    function setMode(m) {
-      mode = m;
-      for (const id of ["ask", "edit"])
-        $(id).classList.toggle("chosen", m === id);
-      $("send").textContent = m === "ask" ? "Send ↑" : "Propose edits ↑";
-    }
-    function counts() {
-      $("count").textContent = selected.size + " / 8";
-      $("attached").textContent =
-        selected.size + (selected.size === 1 ? " file" : " files");
-    }
-    function list(files) {
-      selected.clear();
-      counts();
-      $("filter").value = "";
-      $("files").replaceChildren();
-      for (const path of files || []) {
-        const label = node("label", "", "file"),
-          input = node("input", "");
-        input.type = "checkbox";
-        input.onchange = () => {
-          if (input.checked && selected.size >= 8) {
-            input.checked = false;
-            notice("Select up to eight files.");
-            return;
-          }
-          if (input.checked) selected.add(path);
-          else selected.delete(path);
-          counts();
-          notice("");
-        };
-        label.append(input, node("span", path));
-        $("files").append(label);
+      <label
+        >Project folder<input
+          id="path"
+          placeholder="C:\Users\you\projects\example"
+      /></label>
+      <div id="folderState" role="status"></div>
+      <div class="actions">
+        <button data-close>Cancel</button
+        ><button class="primary" id="load">Open folder</button>
+      </div>
+    </dialog>
+    <dialog id="settings">
+      <h2>Model connection</h2>
+      <label
+        >Provider<select id="provider">
+          <option value="ollama">Ollama · localhost:11434</option>
+          <option value="studio">LM Studio · localhost:1234</option>
+          <option value="openai">OpenAI API · cloud</option>
+        </select></label
+      >
+      <div id="cloud" hidden>
+        <label
+          >API key<input id="key" autocomplete="off" type="password"
+        /></label>
+        <p>
+          Requests send your prompt and selected file contents to OpenAI. API
+          charges may apply. The key stays in this tab between requests.
+        </p>
+      </div>
+      <label
+        >Model ID<input
+          id="model"
+          list="models"
+          autocomplete="off"
+          placeholder="Enter a model ID or load models" /></label
+      ><datalist id="models"></datalist>
+      <button id="detect">Load models</button>
+      <p id="modelState" role="status"></p>
+      <div class="actions">
+        <button id="disconnect">Disconnect</button
+        ><button data-close>Cancel</button
+        ><button id="save" class="primary">Use model</button>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const token = location.hash.slice(1);
+      history.replaceState(null, "", location.pathname);
+      let config = null,
+        mode = "ask",
+        working = false;
+      const selected = new Set();
+      function node(tag, text, cls = "") {
+        const e = document.createElement(tag);
+        e.className = cls;
+        e.textContent = text;
+        return e;
       }
-      if (!files?.length)
-        $("files").textContent = "No supported source files found.";
-    }
-    function reset() {
-      $("history").replaceChildren();
-      $("empty").hidden = false;
-      notice("");
-      $("prompt").value = "";
-    }
-    $("clear").onclick = reset;
-    $("filter").oninput = () =>
-      document
-        .querySelectorAll(".file")
-        .forEach(
-          (el) =>
-            (el.hidden = !el.textContent
-              .toLowerCase()
-              .includes($("filter").value.toLowerCase())),
-        );
-    $("uncheck").onclick = () => {
-      selected.clear();
-      document
-        .querySelectorAll(".file input")
-        .forEach((el) => (el.checked = false));
-      counts();
-    };
-    $("open").onclick = () => $("workspace").showModal();
-    $("load").onclick = async () => {
-      busy(true);
-      try {
-        const result = await api("open", {
-          folder: $("path").value.trim().replace(/^"|"$/g, ""),
+      function notice(text) {
+        $("status").textContent = text;
+      }
+      async function api(action, data = {}) {
+        const response = await fetch("/api", {
+          method: "POST",
+          headers: { "X-Desk": token, "Content-Type": "application/json" },
+          body: JSON.stringify({ action, ...data }),
         });
-        $("folder").textContent = result.Folder;
-        list(result.Files);
-        reset();
-        $("folderState").textContent = "";
-        $("workspace").close();
-      } catch (e) {
-        $("folderState").textContent = e.message;
-      } finally {
-        busy(false);
+        if (!response.ok) throw Error(await response.text());
+        return response.json();
       }
-    };
-    for (const el of document.querySelectorAll("[data-close]"))
-      el.onclick = () => el.closest("dialog").close();
-    function providerChanged() {
-      $("cloud").hidden = $("provider").value !== "openai";
-      $("key").value = "";
-      $("model").value = "";
-      $("models").replaceChildren();
-      $("modelState").textContent = "";
-    }
-    $("provider").onchange = providerChanged;
-    $("modelLabel").onclick = () => {
-      $("provider").value = config?.provider || "ollama";
-      providerChanged();
-      $("model").value = config?.model || "";
-      $("key").value = config?.key || "";
-      $("settings").showModal();
-    };
-    $("settings").onclose = () => ($("key").value = "");
-    function fields() {
-      return {
-        provider: $("provider").value,
-        model: $("model").value.trim(),
-        key: $("provider").value === "openai" ? $("key").value.trim() : "",
+      function busy(value) {
+        working = value;
+        $("status").classList.toggle("wait", value);
+        document
+          .querySelectorAll("button,input,select,textarea")
+          .forEach((el) => (el.disabled = value));
+      }
+      function setMode(m) {
+        mode = m;
+        $("prompt").placeholder =
+          m === "ask"
+            ? "Ask about your project…"
+            : "Describe the change you want to review…";
+        for (const id of ["ask", "edit"])
+          $(id).setAttribute("aria-pressed", String(id === m));
+        for (const id of ["ask", "edit"])
+          $(id).classList.toggle("chosen", m === id);
+        $("send").textContent = m === "ask" ? "Send ↑" : "Propose edits ↑";
+      }
+      function counts() {
+        $("chips").replaceChildren();
+        for (const path of selected) {
+          const b = node("button", path + "  ×");
+          b.title = "Detach " + path;
+          b.onclick = () => {
+            const el = Array.from(
+              document.querySelectorAll(".file input"),
+            ).find((el) => el.value === path);
+            el?.click();
+          };
+          $("chips").append(b);
+        }
+        $("count").textContent = selected.size + " / 8";
+        $("attached").textContent =
+          selected.size + (selected.size === 1 ? " file" : " files");
+      }
+      function list(files) {
+        selected.clear();
+        counts();
+        $("filter").value = "";
+        $("files").replaceChildren();
+        for (const path of files || []) {
+          const label = node("label", "", "file"),
+            input = node("input", "");
+          input.type = "checkbox";
+          input.onchange = () => {
+            if (input.checked && selected.size >= 8) {
+              input.checked = false;
+              notice("Select up to eight files.");
+              return;
+            }
+            if (input.checked) selected.add(path);
+            else selected.delete(path);
+            counts();
+            notice("");
+          };
+          input.value = path;
+          const row = node("div", "", "file"),
+            ext = node("i", path.split(".").pop().toUpperCase()),
+            eye = node("button", "", "eye");
+          label.className = "";
+          label.title = path;
+          eye.setAttribute("aria-label", "Preview " + path);
+          eye.title = "Preview locally";
+          eye.append(icon("eye"));
+          eye.onclick = () => preview(path);
+          label.append(input, ext, node("span", path));
+          row.append(label, eye);
+          $("files").append(row);
+        }
+        if (!files?.length)
+          $("files").textContent = "No supported source files found.";
+      }
+      function reset() {
+        $("history").replaceChildren();
+        $("empty").hidden = false;
+        notice("");
+        $("prompt").value = "";
+      }
+      $("clear").onclick = () => {
+        if (
+          !document.querySelector(".change") ||
+          confirm(
+            "Clear this conversation and remove its review and undo controls?",
+          )
+        )
+          reset();
       };
-    }
-    $("detect").onclick = async () => {
-      busy(true);
-      $("modelState").textContent = "Loading…";
-      try {
-        const models = (await api("models", fields())).Files || [];
-        $("models").replaceChildren(...models.map((id) => new Option(id, id)));
-        $("model").value = models[0] || "";
-        $("modelState").textContent =
-          models.length +
-          " models available. Select a model in the field above.";
-      } catch (e) {
-        $("modelState").textContent = e.message;
-      } finally {
-        busy(false);
-      }
-    };
-    function showModel() {
-      $("modelLabel").textContent = config ? config.model : "Connect model";
-      $("destination").textContent = config
-        ? {
-            openai: "Cloud · selected files go to OpenAI",
-            studio: "Local endpoint · LM Studio",
-            ollama: "Local endpoint · Ollama",
-          }[config.provider]
-        : "No provider connected";
-      $("settings").close();
-    }
-    $("save").onclick = () => {
-      const next = fields();
-      if (!next.model || (next.provider === "openai" && !next.key)) {
-        $("modelState").textContent = "Enter the required connection details.";
-        return;
-      }
-      config = next;
-      showModel();
-    };
-    $("disconnect").onclick = () => {
-      config = null;
-      showModel();
-    };
-    $("ask").onclick = () => setMode("ask");
-    $("edit").onclick = () => setMode("edit");
-    $("explain").onclick = () => {
-      setMode("ask");
-      $("prompt").value =
-        "Explain how these files work together. Walk through one example.";
-    };
-    $("refactor").onclick = () => {
-      setMode("edit");
-      $("prompt").value =
-        "Simplify one function without changing its behavior. Explain the change.";
-    };
-    function comparison(before, after) {
-      const left = before.split("\n"),
-        right = after.split("\n");
-      let start = 0,
-        end = 0;
-      while (
-        start < Math.min(left.length, right.length) &&
-        left[start] === right[start]
-      )
-        start++;
-      while (
-        end < Math.min(left.length, right.length) - start &&
-        left.at(-end - 1) === right.at(-end - 1)
-      )
-        end++;
-      const box = node("div", "", "compare");
-      for (const [i, lines] of [left, right].entries()) {
-        const pre = node("pre", "", i ? "after" : "before");
-        pre.append(node("b", i ? "PROPOSED\n\n" : "CURRENT\n\n"));
-        pre.append(
-          lines.slice(0, start).join("\n") + (start ? "\n" : ""),
-          node("mark", lines.slice(start, lines.length - end).join("\n")),
-          end ? "\n" + lines.slice(-end).join("\n") : "",
-        );
-        box.append(pre);
-      }
-      return box;
-    }
-    function review(c) {
-      const card = node("section", "", "change"),
-        actions = node("div", "", "actions");
-      const apply = node("button", "Apply edit", "primary pending"),
-        skip = node("button", "Dismiss");
-      const diff = comparison(c.Before, c.After);
-      skip.onclick = () => card.remove();
-      apply.onclick = async () => {
+      $("filter").oninput = () =>
+        document
+          .querySelectorAll(".file")
+          .forEach(
+            (el) =>
+              (el.hidden = !el
+                .querySelector("input")
+                .value.toLowerCase()
+                .includes($("filter").value.toLowerCase())),
+          );
+      $("uncheck").onclick = () => {
+        selected.clear();
+        document
+          .querySelectorAll(".file input")
+          .forEach((el) => (el.checked = false));
+        counts();
+      };
+      $("open").onclick = () => $("workspace").showModal();
+      $("load").onclick = async () => {
         busy(true);
         try {
-          const undo = apply.dataset.undo === "yes";
-          const answer = await api(undo ? "undo" : "apply", { id: c.ID });
-          notice(answer.Message);
-          if (undo) {
-            card.replaceChildren(node("b", c.Path + " · reverted"));
-          } else {
-            apply.textContent = "Undo";
-            apply.dataset.undo = "yes";
-            apply.className = "";
-            skip.remove();
-            diff.hidden = true;
-            actions.prepend(node("small", "Applied"));
+          const result = await api("open", {
+            folder: $("path").value.trim().replace(/^"|"$/g, ""),
+          });
+          $("folder").title = result.Folder;
+          $("folder").textContent =
+            result.Folder.split(/[\\/]/).filter(Boolean).pop() || result.Folder;
+          list(result.Files);
+          reset();
+          $("folderState").textContent = "";
+          $("workspace").close();
+        } catch (e) {
+          $("folderState").textContent = e.message;
+        } finally {
+          busy(false);
+        }
+      };
+      for (const el of document.querySelectorAll("[data-close]"))
+        el.onclick = () => el.closest("dialog").close();
+      function providerChanged() {
+        $("cloud").hidden = $("provider").value !== "openai";
+        $("key").value = "";
+        $("model").value = "";
+        $("models").replaceChildren();
+        $("modelState").textContent = "";
+      }
+      $("provider").onchange = providerChanged;
+      $("modelLabel").onclick = () => {
+        $("provider").value = config?.provider || "ollama";
+        providerChanged();
+        $("model").value = config?.model || "";
+        $("key").value = config?.key || "";
+        $("settings").showModal();
+      };
+      $("settings").onclose = () => ($("key").value = "");
+      function fields() {
+        return {
+          provider: $("provider").value,
+          model: $("model").value.trim(),
+          key: $("provider").value === "openai" ? $("key").value.trim() : "",
+        };
+      }
+      $("detect").onclick = async () => {
+        busy(true);
+        $("modelState").textContent = "Loading…";
+        try {
+          const models = (await api("models", fields())).Files || [];
+          $("models").replaceChildren(
+            ...models.map((id) => new Option(id, id)),
+          );
+          $("model").value = models[0] || "";
+          $("modelState").textContent =
+            models.length +
+            " models available. Select a model in the field above.";
+        } catch (e) {
+          $("modelState").textContent = e.message;
+        } finally {
+          busy(false);
+        }
+      };
+      function showModel() {
+        $("modelLabel").classList.toggle("online", !!config);
+        $("modelLabel").textContent = config ? config.model : "Connect model";
+        $("destination").textContent = config
+          ? {
+              openai: "Cloud · selected files go to OpenAI",
+              studio: "Local endpoint · LM Studio",
+              ollama: "Local endpoint · Ollama",
+            }[config.provider]
+          : "No provider connected";
+        $("settings").close();
+      }
+      $("save").onclick = () => {
+        const next = fields();
+        if (!next.model || (next.provider === "openai" && !next.key)) {
+          $("modelState").textContent =
+            "Enter the required connection details.";
+          return;
+        }
+        config = next;
+        showModel();
+      };
+      $("disconnect").onclick = () => {
+        config = null;
+        showModel();
+      };
+      $("ask").onclick = () => setMode("ask");
+      $("edit").onclick = () => setMode("edit");
+      $("explain").onclick = () => {
+        setMode("ask");
+        $("prompt").value =
+          "Explain how these files work together. Walk through one example.";
+      };
+      $("refactor").onclick = () => {
+        setMode("edit");
+        $("prompt").value =
+          "Simplify one function without changing its behavior. Explain the change.";
+      };
+      const icons = {
+        panel: "M3 4H21V20H3ZM9 4V20",
+        power: "M12 2V12M6 5A9 9 0 1 0 18 5",
+        folder: "M2 5H9L12 8H22V19H2ZM2 10H22",
+        command:
+          "M9 9H15V15H9ZM9 9V6A3 3 0 1 0 6 9ZM15 9H18A3 3 0 1 0 15 6ZM15 15V18A3 3 0 1 0 18 15ZM9 15H6A3 3 0 1 0 9 18Z",
+        search: "M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21",
+        code: "M7 6L1 12L7 18M17 6L23 12L17 18M14 3L10 21",
+        wand: "M3 18L15 6L18 9L6 21ZM12 9L15 12M6 2V8M3 5H9M19 14V20M16 17H22",
+        test: "M8 3H16M10 3V10L4 19Q3 21 6 21H18Q21 21 20 19L14 10V3M8 14H16",
+        ask: "M3 4H21V17H9L3 21ZM8 10H16",
+        edit: "M3 21L4 16L17 3L21 7L8 20ZM14 6L18 10",
+        clear: "M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17",
+        eye: "M2 12Q12 -3 22 12Q12 27 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12",
+      };
+      function icon(name) {
+        const ns = "http://www.w3.org/2000/svg",
+          s = document.createElementNS(ns, "svg"),
+          p = document.createElementNS(ns, "path");
+        for (const [k, v] of Object.entries({
+          viewBox: "0 0 24 24",
+          stroke: "currentColor",
+          fill: "none",
+          "stroke-width": 1.7,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "aria-hidden": "true",
+        }))
+          s.setAttribute(k, v);
+        p.setAttribute("d", icons[name]);
+        s.append(p);
+        return s;
+      }
+      document
+        .querySelectorAll("[data-icon]")
+        .forEach((b) => b.prepend(icon(b.dataset.icon)));
+      // A static, resolution-independent ribbon. Only the small logo animates at rest.
+      function sky() {
+        const c = $("sky"),
+          w = c.clientWidth,
+          h = c.clientHeight,
+          d = Math.min(devicePixelRatio, 2);
+        c.width = w * d;
+        c.height = h * d;
+        const ctx = c.getContext("2d");
+        ctx.scale(d, d);
+        const grad = ctx.createLinearGradient(0, 0, w, 0);
+        [
+          "#847affaa",
+          "#8862ec33",
+          "#9b76ff0a",
+          "#7461ff33",
+          "#789cffaa",
+        ].forEach((col, i) => grad.addColorStop(i / 4, col));
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 0.85;
+        for (let j = 0; j < 52; j++) {
+          ctx.beginPath();
+          const k = j / 51;
+          ctx.moveTo(-2, h * (0.42 + 0.26 * k));
+          ctx.bezierCurveTo(
+            w * 0.22,
+            h * (0.08 + 0.78 * k),
+            w * 0.27,
+            h * (0.87 - 0.22 * k),
+            w * 0.55,
+            h * (0.54 + 0.15 * k),
+          );
+          ctx.bezierCurveTo(
+            w * 0.83,
+            h * (0.2 + 0.67 * k),
+            w * 0.88,
+            h * (0.13 + 0.34 * k),
+            w + 2,
+            h * (0.32 + 0.25 * k),
+          );
+          ctx.stroke();
+        }
+        for (let i = 1; i < 240; i++) {
+          ctx.fillStyle = "rgba(204,200,255," + (0.09 + (i % 7) * 0.043) + ")";
+          ctx.fillRect(
+            (((i * 71.97) % 103) / 103) * w,
+            (((i * i * 31.61) % 211) / 211) * h,
+            i % 3 ? 1 : 1.6,
+            1.4,
+          );
+        }
+      }
+      new ResizeObserver(sky).observe($("sky"));
+      const narrow = matchMedia("(max-width:800px)");
+      $("panel").onclick = () => document.body.classList.toggle("fold");
+      function closeMobile() {
+        if (narrow.matches) document.body.classList.remove("fold");
+      }
+      document
+        .querySelector("main")
+        .addEventListener("pointerdown", closeMobile);
+      narrow.onchange = () => document.body.classList.remove("fold");
+      let previewSeq = 0;
+      async function preview(path) {
+        const seq = ++previewSeq;
+        $("filename").textContent = path;
+        $("source").textContent = "Loading…";
+        $("viewer").showModal();
+        try {
+          const r = await api("preview", { paths: [path] });
+          if (seq === previewSeq)
+            $("source").textContent = r.Message || "Empty file";
+        } catch (e) {
+          if (seq === previewSeq) $("source").textContent = e.message;
+        }
+      }
+      $("viewer").onclose = () => {
+        previewSeq++;
+        $("source").textContent = "";
+      };
+      $("tests").onclick = () => {
+        setMode("ask");
+        $("prompt").value =
+          "Suggest focused tests for the selected code. Include edge cases and expected results.";
+      };
+      for (const id of ["tests", "refactor", "explain", "ask", "edit"])
+        $(id).addEventListener("click", () => {
+          $("prompt").focus();
+        });
+      const commands = {
+        "Open folder": "open",
+        "Connect or switch model": "modelLabel",
+        "Ask a question": "ask",
+        "Propose edits": "edit",
+        "Explain code": "explain",
+        "Refactor a function": "refactor",
+        "Plan tests": "tests",
+        "Deselect all files": "uncheck",
+        "Clear chat": "clear",
+        "Toggle sidebar": "panel",
+      };
+      function choices() {
+        $("choices").replaceChildren();
+        for (const [name, id] of Object.entries(commands)) {
+          if (
+            !name.toLowerCase().includes($("query").value.trim().toLowerCase())
+          )
+            continue;
+          const b = node("button", name);
+          b.onclick = () => {
+            $("commands").close();
+            $(id).click();
+          };
+          $("choices").append(b);
+        }
+        if (!$("choices").children.length)
+          $("choices").textContent = "No matching actions.";
+      }
+      $("query").oninput = choices;
+      $("commandsBtn").onclick = () => {
+        $("query").value = "";
+        choices();
+        $("commands").showModal();
+        $("query").focus();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (working || !token) return;
+        if (e.key === "Escape" && !document.querySelector("dialog[open]"))
+          closeMobile();
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          if (!document.querySelector("dialog[open]")) $("commandsBtn").click();
+        }
+        if (e.key === "Enter" && e.target === $("query"))
+          $("choices").querySelector("button")?.click();
+        if (e.key === "Enter" && e.target === $("path")) $("load").click();
+      });
+      // Trim common edges, then align changed lines using bounded longest common subsequence.
+      function align(a, b) {
+        let i = 0,
+          j = 0,
+          m = a.length,
+          n = b.length;
+        const rows = [];
+        while (i < m && j < n && a[i] === b[j]) rows.push([i++, j++]);
+        while (m > i && n > j && a[m - 1] === b[n - 1]) {
+          m--;
+          n--;
+        }
+        const cols = n - j + 1,
+          offset = i * cols + j;
+        if ((m - i + 1) * cols > 1500000) return null;
+        const table = new Uint16Array((m - i + 1) * cols);
+        for (let x = m - 1; x >= i; x--)
+          for (let y = n - 1; y >= j; y--) {
+            const p = x * cols + y - offset;
+            table[p] =
+              a[x] === b[y]
+                ? 1 + table[p + cols + 1]
+                : Math.max(table[p + 1], table[p + cols]);
           }
+        while (i < m || j < n) {
+          if (i < m && j < n && a[i] === b[j]) {
+            rows.push([i++, j++]);
+            continue;
+          }
+          const p = i * cols + j - offset;
+          if (i < m && (j === n || table[p + cols] >= table[p + 1]))
+            rows.push([i++, null]);
+          else rows.push([null, j++]);
+        }
+        while (i < a.length) rows.push([i++, j++]);
+        return rows;
+      }
+      function comparison(before, after) {
+        const left = before.split("\n"),
+          right = after.split("\n"),
+          box = node("div", "", "compare");
+        const lines =
+          left.length + right.length <= 5000 ? align(left, right) : null;
+        const toggle = node("button", "", "plain");
+        let single = narrow.matches;
+        function draw() {
+          box.classList.toggle("unified", single);
+          toggle.textContent = single ? "Split view" : "Unified view";
+          const frag = document.createDocumentFragment();
+          frag.append(node("div", single ? "CHANGES" : "CURRENT", "codehead"));
+          if (!single) frag.append(node("div", "PROPOSED", "codehead"));
+          function line(text, num, kind) {
+            const p = node("pre", text, (single ? "single " : "") + kind);
+            p.dataset.line = num;
+            frag.append(p);
+          }
+          // Pair consecutive deletions and insertions only in the two-column view.
+          const pairs = [];
+          let removed = [],
+            added = [];
+          function flush() {
+            for (let k = 0; k < Math.max(removed.length, added.length); k++)
+              pairs.push([removed[k] ?? null, added[k] ?? null]);
+            removed = [];
+            added = [];
+          }
+          if (!single) {
+            for (const [i, j] of lines) {
+              if (j === null) removed.push(i);
+              else if (i === null) added.push(j);
+              else {
+                flush();
+                pairs.push([i, j]);
+              }
+            }
+            flush();
+          }
+          for (const [i, j] of single ? lines : pairs) {
+            const same = i !== null && j !== null && left[i] === right[j];
+            if (!single || i !== null)
+              line(
+                i === null ? "" : left[i].replace(/\r$/, "␍"),
+                i === null ? "" : i + 1 + (same ? "" : " −"),
+                !same && i !== null ? "del" : "",
+              );
+            if (!single || i === null)
+              line(
+                j === null ? "" : right[j].replace(/\r$/, "␍"),
+                j === null ? "" : j + 1 + (same ? "" : " +"),
+                !same && j !== null ? "add" : "",
+              );
+          }
+          box.replaceChildren(frag);
+        }
+        if (lines) {
+          draw();
+          toggle.onclick = () => {
+            single = !single;
+            draw();
+          };
+        } else {
+          toggle.hidden = true;
+          box.append(
+            node("div", "CURRENT · FULL TEXT", "codehead"),
+            node("div", "PROPOSED · FULL TEXT", "codehead"),
+            node("pre", before),
+            node("pre", after),
+          );
+        }
+        return { box, toggle };
+      }
+      function message(text) {
+        const bar = node("div", "", "row"),
+          copy = node("button", "Copy", "plain push");
+        bar.append(icon("code"), node("b", config.model), copy);
+        copy.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            copy.textContent = "Copied";
+          } catch {
+            notice("Clipboard unavailable. Select the text to copy it.");
+          }
+        };
+        $("history").append(bar, node("div", text, "msg"));
+      }
+      function review(c) {
+        const card = node("section", "", "change"),
+          actions = node("div", "", "actions");
+        const apply = node("button", "Apply edit", "primary pending"),
+          skip = node("button", "Dismiss");
+        const { box: diff, toggle } = comparison(c.Before, c.After);
+        const title = node("div", "", "row");
+        title.append(icon("code"), node("b", c.Path), toggle);
+        toggle.classList.add("push");
+        skip.onclick = () => card.remove();
+        apply.onclick = async () => {
+          busy(true);
+          try {
+            const undo = apply.dataset.undo === "yes";
+            const answer = await api(undo ? "undo" : "apply", { id: c.ID });
+            notice(answer.Message);
+            if (undo) {
+              card.replaceChildren(node("b", c.Path + " · reverted"));
+            } else {
+              apply.textContent = "Undo";
+              apply.dataset.undo = "yes";
+              apply.className = "";
+              skip.remove();
+              diff.hidden = toggle.hidden = true;
+              actions.prepend(node("small", "Applied"));
+            }
+          } catch (e) {
+            notice(e.message);
+          } finally {
+            busy(false);
+          }
+        };
+        actions.append(skip, apply);
+        card.append(title, diff, actions);
+        $("history").append(card);
+      }
+      $("send").onclick = async () => {
+        if (working) return;
+        if (!config) {
+          $("modelLabel").click();
+          return;
+        }
+        const prompt = $("prompt").value.trim();
+        if (!prompt) {
+          notice("Enter a task.");
+          return;
+        }
+        if (mode === "edit" && !selected.size) {
+          notice("Select files to edit first.");
+          return;
+        }
+        if (
+          document.querySelector(".pending") &&
+          !confirm(
+            "A successful response will replace all pending edits. Continue?",
+          )
+        )
+          return;
+        if (
+          config.provider === "openai" &&
+          !confirm(
+            "Send this prompt and " +
+              selected.size +
+              " file(s) to OpenAI? Check for secrets first.\n" +
+              [...selected].join("\n"),
+          )
+        )
+          return;
+        busy(true);
+        notice("Waiting for " + config.model + "…");
+        try {
+          const result = await api("ask", {
+            ...config,
+            prompt,
+            paths: [...selected],
+            mode,
+          });
+          document
+            .querySelectorAll(".pending")
+            .forEach((e) => e.closest(".change").remove());
+          $("empty").hidden = true;
+          const question = node("div", prompt, "msg question");
+          $("history").append(question);
+          message(result.Message);
+          for (const c of result.Changes || []) review(c);
+          $("prompt").value = "";
+          notice(
+            result.Changes?.length
+              ? "Pending edits expire on your next successful request."
+              : "",
+          );
+          question.scrollIntoView({ block: "start" });
         } catch (e) {
           notice(e.message);
         } finally {
           busy(false);
         }
       };
-      actions.append(skip, apply);
-      card.append(node("b", c.Path), diff, actions);
-      $("history").append(card);
-    }
-    $("send").onclick = async () => {
-      if (working) return;
-      if (!config) {
-        $("modelLabel").click();
-        return;
+      $("prompt").onkeydown = (e) => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          $("send").click();
+        }
+      };
+      $("quit").onclick = async () => {
+        try {
+          await api("quit");
+          config = null;
+          document.body.replaceChildren(
+            node("p", "ForgeDesk closed. You can close this tab."),
+          );
+        } catch (e) {
+          notice(e.message);
+        }
+      };
+      setMode("ask");
+      if (!token) {
+        busy(true);
+        notice("Reopen ForgeDesk with its launcher to start a new session.");
       }
-      const prompt = $("prompt").value.trim();
-      if (!prompt) {
-        notice("Enter a task.");
-        return;
-      }
-      if (mode === "edit" && !selected.size) {
-        notice("Select files to edit first.");
-        return;
-      }
-      if (
-        config.provider === "openai" &&
-        !confirm(
-          "Send this prompt and " +
-            selected.size +
-            " file(s) to OpenAI? Check for secrets first.\n" +
-            [...selected].join("\n"),
-        )
-      )
-        return;
-      busy(true);
-      notice("Waiting for " + config.model + "…");
-      try {
-        const result = await api("ask", {
-          ...config,
-          prompt,
-          paths: [...selected],
-          mode,
-        });
-        document
-          .querySelectorAll(".pending")
-          .forEach((e) => e.closest(".change").remove());
-        $("empty").hidden = true;
-        const question = node("div", prompt, "msg question");
-        $("history").append(question, node("div", result.Message, "msg"));
-        for (const c of result.Changes || []) review(c);
-        $("prompt").value = "";
-        notice(
-          result.Changes?.length
-            ? "Review the highlighted ranges. Pending edits expire on your next successful request."
-            : "",
-        );
-        question.scrollIntoView({ block: "start" });
-      } catch (e) {
-        notice(e.message);
-      } finally {
-        busy(false);
-      }
-    };
-    $("prompt").onkeydown = (e) => {
-      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-        e.preventDefault();
-        $("send").click();
-      }
-    };
-    $("quit").onclick = async () => {
-      try {
-        await api("quit");
-        config = null;
-        document.body.replaceChildren(
-          node("p", "ForgeDesk closed. You can close this tab."),
-        );
-      } catch (e) {
-        notice(e.message);
-      }
-    };
-    if (!token) {
-      busy(true);
-      notice("Reopen ForgeDesk with its launcher to start a new session.");
-    }
-  </script>
+    </script>
+  </body>
 </html>
