@@ -1,10 +1,10 @@
-# ForgeDesk
+# AI Code Review Desktop · ForgeDesk
 
 **A local workspace for reviewing AI code edits.** Built by [vbqu](https://github.com/vbqu).
 
 Choose a project, attach a few files and ask a model to explain or change them. ForgeDesk shows the current and proposed text side by side. Apply edits one file at a time and undo them in the same session.
 
-[Download Windows x64 setup](https://github.com/vbqu/ForgeDesk/raw/refs/heads/main/ForgeDeskSetup.zip) · [Releases](https://github.com/vbqu/ForgeDesk/releases) · [Build from source](#build-from-source)
+[Download Windows x64 setup](https://github.com/vbqu/ai-code-review-desktop/raw/refs/heads/main/ForgeDeskSetup.zip) · [Releases](https://github.com/vbqu/ai-code-review-desktop/releases) · [Build from source](#build-from-source)
 
 ![ForgeDesk workspace with quick actions for explaining, refactoring and testing code](welcome.png)
 
