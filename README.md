@@ -1,5 +1,7 @@
 # AI Code Review Desktop · ForgeDesk
 
+**Windows startup approval** · Both setup and the installed app request UAC approval. Canceling stops startup. A short-lived elevated process verifies approval and exits. The application keeps the permissions of the process that launched it. Windows may request administrator credentials or skip the prompt if already elevated, depending on policy.
+
 **A local workspace for reviewing AI code edits.** Built by [vbqu](https://github.com/vbqu).
 
 Choose a project, attach a few files and ask a model to explain or change them. ForgeDesk shows the current and proposed text side by side. Apply edits one file at a time and undo them in the same session.
@@ -19,7 +21,7 @@ Use the half-circle in the top bar or search for **Toggle theme** in the command
 
 ![ForgeDesk reviewing a proposed JavaScript change using a demo model](preview.png)
 
-Current setup ZIP SHA-256 `0a9a3f79db8a86b1c4566cf428c4b025f7d4f9ef91ce836fdaeb49780ff411b6`
+Current setup ZIP SHA-256 `216e4517368bc9f58e7a17f0f69f1c038899f3b7de6d0c4845d080f087cb7ab1`
 
 ## Install on Windows
 

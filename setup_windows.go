@@ -17,6 +17,12 @@ func dialog(text string, kind uintptr) uintptr {
 	return result
 }
 func init() {
+	if err := approveLaunch(); err != nil {
+		if err != syscall.Errno(1223) {
+			dialog(err.Error(), 16)
+		}
+		os.Exit(1)
+	}
 	self, err := os.Executable()
 	if err != nil || !strings.EqualFold(filepath.Base(self), "ForgeDeskSetup.exe") {
 		return
