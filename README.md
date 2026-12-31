@@ -8,16 +8,18 @@ Choose a project, attach a few files and ask a model to explain or change them. 
 
 ![ForgeDesk workspace with quick actions for explaining, refactoring and testing code](welcome.png)
 
+Use the half-circle in the top bar or search for **Toggle theme** in the command menu to switch between light and dark for the current session.
+
 ## Review a change
 
 - **Preview locally** with the eye beside a file. Check a file to attach it. Remove it from the prompt with its × button.
-- **Switch views** between aligned columns and a single list of changes. Red minus signs mark removals and green plus signs mark additions. Large comparisons fall back to both complete texts.
+- **Switch views** between aligned columns and a single list of changes. The file header counts added and removed lines. Red minus signs mark removals and green plus signs mark additions. Large comparisons fall back to both complete texts.
 - **Find actions** with Ctrl+K or Cmd+K. Search for a command and press Enter. Send prompts with Ctrl+Enter or Cmd+Enter.
 - **Work on a smaller screen** with a collapsible file panel and a unified diff by default. Motion follows your system’s reduced motion setting.
 
 ![ForgeDesk reviewing a proposed JavaScript change using a demo model](preview.png)
 
-Current setup ZIP SHA-256 `acf257a20b58d6ed4cb7c0dbeb6c5c96e0905decf5c9181d6ef345b2444e6dc0`
+Current setup ZIP SHA-256 `0a9a3f79db8a86b1c4566cf428c4b025f7d4f9ef91ce836fdaeb49780ff411b6`
 
 ## Install on Windows
 

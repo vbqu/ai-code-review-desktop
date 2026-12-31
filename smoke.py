@@ -56,6 +56,8 @@ def run(folder, binary):
             page.goto(url)
             page.emulate_media(reduced_motion='reduce')
             page.screenshot(path='welcome.png')
+            page.click('#theme')
+            assert page.locator('html.dark').count() == 1
             page.set_viewport_size({'width':390,'height':844})
             assert page.evaluate('document.body.scrollWidth <= innerWidth')
             page.click('#panel')
@@ -100,6 +102,8 @@ def run(folder, binary):
             page.click('#send')
             page.wait_for_selector('.pending')
             assert path.read_text() == code
+            assert page.inner_text('.insertions') == '+1'
+            assert page.inner_text('.removals') == '−1'
             page.screenshot(path='preview.png')
             page.get_by_text('Unified view',exact=True).click()
             assert page.locator('.unified .add').count() == 1
